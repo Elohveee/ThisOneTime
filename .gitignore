@@ -20,3 +20,6 @@ captures/
 .DS_Store
 .vscode/
 .idea/
+
+# Web Store uploads
+release/

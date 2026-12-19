@@ -61,6 +61,8 @@ pnpm test
 
 Read [How it works](docs/how-it-works.md) for a tour of the code, or the [mission brief](docs/mission.md) for design decisions and test results.
 
+To build a Chrome Web Store upload, run `pnpm package` and follow [Web Store release](docs/web-store.md).
+
 ## Responsible use
 
 ThisOneTime is for backing up music you bought, for your own personal use. It uses your normal logged-in browser session, limits its request rate, and never bypasses Bandcamp's security checks.
@@ -68,6 +70,10 @@ ThisOneTime is for backing up music you bought, for your own personal use. It us
 ## Disclaimer
 
 ThisOneTime is an independent project. It is not affiliated with or endorsed by Bandcamp, or by the makers of *American Pie*.
+
+## Privacy
+
+ThisOneTime collects no data. See the [privacy policy](PRIVACY.md).
 
 ## License
 
