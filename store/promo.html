@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  promo.html: the 440×280 Web Store small promo tile.
+  Usage: promo.html (render.mjs captures it at exactly 440×280).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 440px; height: 280px; overflow: hidden; }
+      body {
+        background: radial-gradient(circle at 78% 50%, #23332e 0%, #111513 70%);
+        color: #eeeeea;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        position: relative;
+      }
+      img {
+        position: absolute;
+        right: -56px;
+        top: 50%;
+        width: 210px;
+        height: 210px;
+        transform: translateY(-50%);
+      }
+      .text { position: absolute; left: 30px; top: 0; bottom: 0; width: 225px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+      h1 { font-size: 34px; line-height: 1.05; letter-spacing: -0.01em; }
+      p { font-size: 15px; line-height: 1.35; color: #c4c4bd; }
+      em { font-style: normal; color: #52c7ac; }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <h1>ThisOneTime</h1>
+      <p>Back up the music you bought on Bandcamp.<br /><em>Unzipped and ready to play.</em></p>
+    </div>
+    <img src="icons/icon-256.png" alt="" />
+  </body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<!--
+  frame.html: a 1280×800 Web Store screenshot.
+
+  Purpose: A headline on the left, the real ThisOneTime screen in a browser
+           window on the right.
+  Usage:   frame.html?scene=<scene>&dark=1&title=...&body=...
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1280px; height: 800px; overflow: hidden; }
+      body {
+        background: radial-gradient(circle at 18% 30%, #1d2a26 0%, #111513 60%);
+        color: #eeeeea;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        position: relative;
+      }
+      .caption {
+        position: absolute;
+        left: 72px;
+        top: 0;
+        bottom: 0;
+        width: 380px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 20px;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; color: #a7a79f; }
+      .brand img { width: 44px; height: 44px; }
+      h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.01em; }
+      h1 em { font-style: normal; color: #52c7ac; }
+      p { font-size: 19px; line-height: 1.5; color: #c4c4bd; }
+      .window {
+        position: absolute;
+        left: 500px;
+        top: 64px;
+        width: 760px;
+        height: 760px;
+        border-radius: 12px 12px 0 0;
+        overflow: hidden;
+        background: #f4f4f2;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+      .chrome {
+        height: 36px;
+        background: #dedcd6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 14px;
+      }
+      .dark .chrome { background: #2b2c29; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; background: #b8b6ae; }
+      .dark .dot { background: #4a4b47; }
+      .url {
+        margin-left: 14px;
+        flex: 1;
+        height: 22px;
+        border-radius: 11px;
+        background: #f4f4f2;
+        color: #62625c;
+        font-size: 12px;
+        line-height: 22px;
+        padding: 0 12px;
+      }
+      .dark .url { background: #1b1c1a; color: #a7a79f; }
+      iframe { display: block; width: 760px; height: 724px; border: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="caption">
+      <div class="brand"><img src="icons/icon-256.png" alt="" />ThisOneTime</div>
+      <h1 id="title"></h1>
+      <p id="body"></p>
+    </div>
+    <div id="window" class="window">
+      <div class="chrome">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">ThisOneTime</span>
+      </div>
+      <iframe id="app" title="ThisOneTime"></iframe>
+    </div>
+    <script>
+      const params = new URLSearchParams(location.search);
+      // Titles may mark one phrase with *asterisks* for the accent color.
+      const title = params.get("title") ?? "";
+      document.getElementById("title").innerHTML = title
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>");
+      document.getElementById("body").textContent = params.get("body") ?? "";
+      const dark = params.get("dark") === "1";
+      if (dark) document.getElementById("window").classList.add("dark");
+      document.getElementById("app").src = `app-shot.html?scene=${params.get("scene")}${dark ? "&dark=1" : ""}`;
+    </script>
+  </body>
+</html>

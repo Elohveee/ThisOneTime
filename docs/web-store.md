@@ -46,14 +46,14 @@ For backing up music you own, for personal use. ThisOneTime relies on undocument
 ThisOneTime is an independent project, not affiliated with or endorsed by Bandcamp.
 ```
 
-**Graphics:**
+**Graphics:** all in `store/images/`. Regenerate after UI changes with `pnpm store:images`, which draws the real screen with a fictional library (`store/shot.js`) and captures it with headless Chrome.
 
-| Asset | Size | Status |
+| Asset | Size | File |
 | :--- | :--- | :--- |
-| Store icon | 128×128 PNG | `icons/icon-128.png` |
-| Screenshots (1 to 5) | 1280×800 or 640×400, PNG or JPEG | **To do** |
-| Small promo tile | 440×280 PNG or JPEG | **To do** |
-| Marquee promo tile | 1400×560 | Optional |
+| Store icon | 128×128 | `icons/icon-128.png` |
+| Screenshots, in this order | 1280×800 | `screenshot-1-backup.png` … `screenshot-4-done.png` |
+| Small promo tile | 440×280 | `promo-small-440x280.png` |
+| Marquee promo tile | 1400×560 | Optional, not made |
 
 ## 4. Privacy tab
 
