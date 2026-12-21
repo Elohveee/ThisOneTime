@@ -73,6 +73,7 @@ fieldset { border: 0; min-width: 0; }
 .setting.column { align-items: stretch; flex-direction: column; }
 .muted { color: var(--at-text-muted); }
 .small { font-size: 12px; }
+#play-hint a { color: var(--at-accent); }
 
 .card {
   background: var(--at-bg-surface);

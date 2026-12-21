@@ -76,6 +76,8 @@ pnpm build
 
 Run it again later to pick up new purchases. Releases already backed up are skipped, even if you've since moved their files.
 
+**Somewhere to play it:** [SpinAgain](https://spinagain.org/welcome), from the same developer, plays a local music folder in your browser with no account. Point it at your backup folder.
+
 ### Managing releases
 
 - **Search** filters by artist or title.

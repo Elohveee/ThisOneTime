@@ -16,6 +16,7 @@ export function getElements(): Elements {
     progress: byId("progress"),
     progressCount: byId("progress-count"),
     summary: byId("summary"),
+    playHint: byId("play-hint"),
     primary: byId("primary"),
     settings: byId("settings"),
     folderName: byId("folder-name"),

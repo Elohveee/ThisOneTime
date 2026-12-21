@@ -49,6 +49,8 @@ export interface Elements {
   progress: HTMLProgressElement;
   progressCount: HTMLElement;
   summary: HTMLElement;
+  /** Suggests a player once the backup is complete. */
+  playHint: HTMLElement;
   primary: HTMLButtonElement;
   settings: HTMLFieldSetElement;
   folderName: HTMLElement;
@@ -106,6 +108,16 @@ export function getPrimaryAction(
   return action("none", summary.downloadable ? "Up to date" : "Nothing to download", true);
 }
 
+/** True once every downloadable release is saved and nothing is queued or running. */
+export function showPlayHint(state: AppState, summary: LibrarySummary = summarize(state.library)): boolean {
+  return (
+    state.stage === "ready" &&
+    state.library?.phase !== "running" &&
+    summary.counts.done > 0 &&
+    summary.counts.pending + summary.counts.active === 0
+  );
+}
+
 /** Builds the main status sentence. */
 function statusText(state: AppState, summary: LibrarySummary): string {
   if (state.notice) return state.notice;
@@ -160,6 +172,7 @@ export function renderApp(el: Elements, state: AppState): void {
     : "";
   el.summary.textContent = summaryText(summary);
   el.summary.hidden = !el.summary.textContent;
+  el.playHint.hidden = !showPlayHint(state, summary);
 
   el.primary.textContent = primary.label;
   el.primary.disabled = primary.disabled;

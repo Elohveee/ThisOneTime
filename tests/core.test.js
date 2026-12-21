@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { assignFolderSuffixes, safeFileName, safeName } from "../dist/filenames.js";
 import { chooseFormat, defaultPreferences, moveFormat, normalizePreferences } from "../dist/formats.js";
 import { createLibrary, mergeScan, recoverInterrupted, retryProblems, summarize } from "../dist/library.js";
-import { getPrimaryAction } from "../dist/view.js";
+import { getPrimaryAction, showPlayHint } from "../dist/view.js";
 import { makeRelease } from "./helpers.js";
 
 test("chooseFormat uses the first offered format", () => {
@@ -175,4 +175,21 @@ test("the primary action follows the app state", () => {
   assert.equal(getPrimaryAction(base).id, "retry");
   library.releases[0].status = "done";
   assert.equal(getPrimaryAction(base).label, "Up to date");
+});
+
+test("the SpinAgain hint appears only once the backup is complete", () => {
+  const library = createLibrary(1);
+  library.releases = [makeRelease("a1"), makeRelease("a2")];
+  const state = { stage: "ready", library };
+
+  assert.equal(showPlayHint(state), false, "nothing saved yet");
+  library.releases[0].status = "done";
+  assert.equal(showPlayHint(state), false, "one release still queued");
+  library.releases[1].status = "active";
+  library.phase = "running";
+  assert.equal(showPlayHint(state), false, "still running");
+  library.releases[1].status = "done";
+  library.phase = "finished";
+  assert.equal(showPlayHint(state), true);
+  assert.equal(showPlayHint({ ...state, stage: "scanning" }), false, "rescanning");
 });

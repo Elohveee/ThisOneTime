@@ -41,6 +41,8 @@ Features
 • Private: no analytics, no servers, and no access to your password or cookies.
 • Open source and dependency-free: https://github.com/Elohveee/ThisOneTime
 
+Want somewhere to play your backup? SpinAgain (https://spinagain.org/welcome), from the same developer, plays a local music folder in your browser with no account.
+
 For backing up music you own, for personal use. ThisOneTime relies on undocumented Bandcamp endpoints, so a site change may break it.
 
 ThisOneTime is an independent project, not affiliated with or endorsed by Bandcamp.
