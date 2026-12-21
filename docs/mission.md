@@ -8,9 +8,9 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Mission Goal** | Let a logged-in Bandcamp fan back up their whole purchased library in their best available format, ready to play, with one click. |
-| **User Story** | As a Bandcamp fan, I want to download everything I own and safely resume later so that my music stays with me if a release disappears. |
-| **Why build it** | Batchcamp already does this well. ThisOneTime's reason to exist is a small, heavily commented, telemetry-free codebase that anyone can read in one sitting. |
+| **Mission Goal** | Let a logged-in Bandcamp fan back up their whole purchased library in their preferred available format, ready to play, in one click. |
+| **User Story** | As a Bandcamp fan, I want to download everything I own and pick back up later so my music stays with me even if a release disappears. |
+| **Why build it** | Batchcamp already does this well. ThisOneTime exists for people who want a small, heavily commented, telemetry-free codebase they can actually read in one sitting. |
 
 **References:** [Bandcamp Terms of Use](https://bandcamp.com/terms_of_use)
 
@@ -25,27 +25,27 @@
 | [bandcamp-dl](https://github.com/iliana/bandcamp-dl) | Python script | MIT-0 | 2024-04 | Clearest minimal flow (about 280 lines) | Assumes one digital item per page |
 | [bandcamp-collection-downloader](https://github.com/Ezwen/bandcamp-collection-downloader) | Kotlin CLI | AGPL-3.0 | 2024-10 | Concept only | **Do not copy code**, its license would bind this project |
 
-**Conclusions:**
+**Takeaways:**
 
-1. All tools share one four-step flow: identify the fan, page the collection, read each download page, fetch the file.
-2. Most complexity in the CLIs is cookie handling and anti-bot workarounds. A browser extension needs neither.
-3. Most complexity in Batchcamp is injected page UI and telemetry. A single extension page removes both.
+1. All of these tools follow the same four steps: find the fan, page through the collection, read each download page, and fetch the file.
+2. Most of the complexity in the CLIs comes from cookie handling and anti-bot workarounds—neither of which a browser extension needs.
+3. Most of the complexity in Batchcamp comes from injected page UI and telemetry. Keeping everything on a single extension page drops both.
 
 ---
 
 ## 2. Functional Requirements
 
-- **Connect:** Clicking the toolbar icon opens the ThisOneTime tab, which detects the logged-in fan. If logged out, it shows a link to Bandcamp's login page. ThisOneTime never reads, stores, or asks for credentials or cookies.
-- **Scan:** Load the full collection with a live count. Hidden items are included only when the user opts in.
-- **Format preferences:** A saved, ordered list decides the format. For each release, ThisOneTime downloads **exactly one** format: the first enabled format in the list that Bandcamp offers for that release.
-- **Default order:** FLAC, ALAC, WAV, AIFF, MP3 320, MP3 V0, AAC, Ogg Vorbis. Users can reorder formats and disable any they never want.
-- **Choose folder:** The user picks a backup folder, such as `Music/Bandcamp`. Browser rules restrict the top-level Downloads and Documents folders, so the UI suggests a subfolder. Before opening Chrome's prompt, it tells the user to choose **Allow on every visit** so future runs need no permission click.
-- **Auto-unzip:** On by default. Albums are extracted to `<Artist>/<Title>/`, ready to play or upload. When off, albums stay as `<Artist>/<Artist> - <Title>.zip`.
-- **Download:** One **Download library** button runs the queue with 3 concurrent downloads. One album extracts at a time to limit disk load.
+- **Connect:** Clicking the toolbar icon opens the ThisOneTime tab and checks for an active Bandcamp session. If you're logged out, it gives you a link to Bandcamp's login page. ThisOneTime never reads, stores, or asks for your credentials or cookies.
+- **Scan:** Loads your full collection with a live count. Hidden items stay excluded unless you opt in.
+- **Format preferences:** A saved, ordered list picks the format. For each release, ThisOneTime downloads **exactly one** format—the first enabled one Bandcamp offers.
+- **Default order:** FLAC, ALAC, WAV, AIFF, MP3 320, MP3 V0, AAC, Ogg Vorbis. You can reorder them or turn off any you don't want.
+- **Choose folder:** You pick a backup folder like `Music/Bandcamp`. Chrome restricts top-level Downloads and Documents folders, so the UI suggests a subfolder. Before opening Chrome's picker, it reminds you to pick **Allow on every visit** so future runs don't keep prompting.
+- **Auto-unzip:** On by default. Albums extract to `<Artist>/<Title>/`, ready to play or upload. Turn it off to keep them as `<Artist>/<Artist> - <Title>.zip`.
+- **Download:** One **Download library** button runs the queue with 3 concurrent downloads. Only one album unzips at a time to keep disk usage reasonable.
 - **Control:** Pause, Resume, and Retry failed.
-- **Resume:** Progress survives closing the tab or restarting Chrome. A release counts as finished once it is saved and verified, whichever format it used. Changing preferences later does not re-download it.
-- **Save:** Single tracks go to `<Artist>/<Title>/<Track>.<ext>`, so albums and singles share one predictable layout.
-- **Summarize:** Finish with counts per format, releases that used a fallback format, and anything that needs attention.
+- **Resume:** Progress persists across closed tabs and Chrome restarts. Once a release is saved and verified it's done, no matter which format it used—changing preferences later won't redownload it.
+- **Save:** Single tracks go into `<Artist>/<Title>/<Track>.<ext>`, giving albums and singles the same predictable layout.
+- **Summarize:** When finished, shows counts per format, releases that fell back to a lower-priority format, and anything that needs attention.
 
 ### Edge cases
 
@@ -123,9 +123,9 @@ Toolbar click → background.ts → opens app.html
                                     └─ filenames.ts  builds safe paths
 ```
 
-**Key decision: the work runs in an extension tab, not the service worker.** Service workers stop when idle and have no `DOMParser`. A pinned-open tab avoids both problems, so the worker is only a few lines.
+**Why run in an extension tab instead of the service worker?** Service workers go to sleep when idle and don't have `DOMParser`. A tab that stays open avoids both issues, so the background worker stays just a few lines long.
 
-**Key decision: write through the File System Access API instead of `chrome.downloads`.** Chrome's downloads API cannot read a finished file back, so it cannot unzip it. Writing to a user-chosen folder gives one save path for albums and tracks, removes the `downloads` permission, and adds byte-level progress. Spike S4 confirmed that the saved folder survives restarts, and that "Allow on every visit" removes the permission prompt.
+**Why use the File System Access API instead of `chrome.downloads`?** Chrome's downloads API can't read a finished file back from disk, which makes unzipping impossible. Writing straight to a folder you pick gives albums and tracks the same save path, drops the `downloads` permission, and gives us byte-level progress. Spike S4 confirmed that the saved folder handle survives restarts and that "Allow on every visit" skips the permission prompt.
 
 ### Format selection
 
@@ -204,11 +204,11 @@ Host access to `https://bandcamp.com/*`, `https://*.bandcamp.com/*`, and `https:
 
 ### UI approach
 
-For one screen, a UI framework would add more code than it removes. The interface uses native HTML and CSS with semantic `--at-*` color tokens.
+For a single-screen app, a UI framework would add more code than it saves. We use plain HTML and CSS with semantic `--at-*` color tokens.
 
 ### Spikes before feature work
 
-The spike code was removed after v1 shipped. It remains in git history at commit `59491d6`, under `spikes/`.
+The spike code was cleaned up after v1 shipped, though it's still in git history at commit `59491d6` under `spikes/`.
 
 | ID | Question | Pass condition |
 | :--- | :--- | :--- |
@@ -237,19 +237,19 @@ The spike code was removed after v1 shipped. It remains in git history at commit
 
 ## 6. Development Notes
 
-- **Terms:** The Terms of Use (effective 2026-05-07) limit content to personal, non-commercial use and encourage fans to download purchases. The linked Acceptable Use Policy has not been reviewed, and the last third of the Terms was only read through a summary.
-- **Fragility:** The flow relies on undocumented endpoints and can break without notice.
-- **Known limit:** "Already downloaded" means recorded by ThisOneTime, so files added to the folder by other tools are not detected.
-- **S1 findings:** One real account and one file were tested. All 8 formats were offered, the file host returned `206` for a byte-range request, and the page's email-confirmation check gave a false positive on a working download. Byte-range resume could later avoid restarting interrupted files, but v1 keeps the simpler restart.
-- **S2 findings:** A 60.2 MB album ZIP and a 12.8 MB track streamed at 26.1 and 16.7 MB/s, with exact size matches, no save dialogs, and no leftover swap files. The ZIP passed `unzip -t` and held 3 flat entries, including cover art. Both files came from `popplers5.bandcamp.com`, so the `*.bcbits.com` permission may be removable after wider testing.
-- **v1 verification:** 40 automated tests pass. The built interface also ran in a real browser against a simulated Bandcamp, covering file writes, pause, resume, a closed tab, the single-tab lock, fallback formats, and both themes. The installed extension then downloaded the owner's full Bandcamp library successfully on 2026-11-23.
-- **Hidden tabs:** A worker timer, a held Web Lock, and disabled auto-discard are intended to keep long hidden runs moving. Hidden-tab behavior was not measured separately during the full run.
+- **Terms:** Bandcamp's Terms of Use (effective 2026-05-07) limit content to personal, non-commercial use and encourage fans to download what they buy. The linked Acceptable Use Policy still needs a proper read, and the last third of the Terms was only reviewed via summary.
+- **Fragility:** Since this relies on undocumented endpoints, a Bandcamp change could break it without warning.
+- **Known limit:** "Already downloaded" only means recorded by ThisOneTime—files placed in the folder by other tools aren't detected.
+- **S1 findings:** Tested against one real account and one file. All 8 formats were offered, the file host returned `206` for a byte-range request, and the page's email-confirmation check falsely flagged a working download. Byte-range resume would be nice to add later, but v1 keeps things simpler by restarting interrupted files.
+- **S2 findings:** A 60.2 MB album ZIP and a 12.8 MB track streamed at 26.1 and 16.7 MB/s, with exact size matches, no save dialogs, and no leftover swap files. The ZIP passed `unzip -t` with 3 flat entries (including cover art). Both came from `popplers5.bandcamp.com`, so we might be able to drop `*.bcbits.com` after broader testing.
+- **v1 verification:** 40 automated tests pass. The built UI also ran in a real browser against a simulated Bandcamp, covering file writes, pause, resume, a closed tab, the single-tab lock, fallback formats, and both themes. The owner then downloaded their full real Bandcamp library successfully on 2026-11-23.
+- **Hidden tabs:** A worker timer, held Web Lock, and disabled auto-discard are there to keep long runs moving while the tab is hidden, though hidden-tab behavior wasn't measured separately during the full run.
 - **Unverified on real data:** Hidden-item scanning, real rate-limit responses, real expired links, and ZIP64 albums.
-- **S3 findings:** All 50 albums finished with no retries, rate limits, challenges, duplicate completions, or leftover temporary files. Throughput averaged 29.2 MB/s at 3 concurrent, about the same as single downloads (26 to 30 MB/s), so more concurrency is unlikely to help on this connection. Restarted transfers re-downloaded 445.5 MB across 5 interruptions (about 10% extra), making byte-range resume a worthwhile later improvement. Peak sampled heap was 193.6 MB.
-- **S5 findings:** All 56 real ZIP entries were flat, UTF-8 named, and stored without compression. Verified extraction ran at 130 to 146 MB/s, against 26 to 30 MB/s for downloads. Deflate is covered only by generated ZIPs. No album over 4 GB was encountered, so real ZIP64 behavior is unknown and those albums stay as ZIPs in v1. The test library exceeded 945 eligible albums, so queue state must scale past 1,000 releases.
-- **Tab must stay open:** Downloading and unzipping run in the extension tab. Closing it pauses the run, and any in-progress item restarts on resume.
-- **S4 findings:** The folder handle survived three restarts. A one-time grant returned to `prompt` after restart. After "Allow on every visit", permission was already `granted` on the next restart. **Reconnect folder** remains the fallback for one-time grants or revoked access. Tested on one Mac and Chrome profile.
-- **Naming:** ThisOneTime nods to the "this one time, at band camp" line from *American Pie*. The product is not affiliated with Bandcamp or the film.
+- **S3 findings:** All 50 albums finished with zero retries, rate limits, challenges, duplicate completions, or leftover temp files. Throughput averaged 29.2 MB/s at 3 concurrent—roughly matching single downloads (26–30 MB/s)—so bumping concurrency probably won't help on this connection. Restarted transfers re-downloaded 445.5 MB across 5 interruptions (~10% overhead), making byte-range resume a solid future upgrade. Peak sampled heap was 193.6 MB.
+- **S5 findings:** All 56 real ZIP entries were flat, UTF-8 named, and stored uncompressed. Verified extraction ran at 130–146 MB/s, far faster than the 26–30 MB/s download speed. Deflate is currently only tested against generated ZIPs. We didn't hit any album over 4 GB, so real ZIP64 behavior is still unknown and those albums stay as ZIPs in v1. The test library had over 945 eligible albums, so queue state needs to scale comfortably past 1,000 releases.
+- **Tab must stay open:** Everything runs in the extension tab. Closing it pauses the run, and anything in progress restarts when you resume.
+- **S4 findings:** The folder handle lasted across three restarts. A one-time grant reset to `prompt` after restart, while "Allow on every visit" stayed `granted` automatically. **Reconnect folder** covers one-time grants or revoked access. Tested on one Mac and Chrome profile.
+- **Naming:** "ThisOneTime" is a nod to the "this one time, at band camp" line from *American Pie*. Not affiliated with Bandcamp or the movie.
 
 ---
 

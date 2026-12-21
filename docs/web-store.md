@@ -1,6 +1,6 @@
 # Chrome Web Store Release
 
-Everything needed to submit ThisOneTime in the [Developer Dashboard](https://chrome.google.com/webstore/devconsole). Copy the fields below as-is.
+[Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 
 ## 1. Build the upload
 
@@ -8,7 +8,7 @@ Everything needed to submit ThisOneTime in the [Developer Dashboard](https://chr
 pnpm package
 ```
 
-This builds, runs the tests, checks the manifest, and writes `release/thisonetime-<version>.zip`. For a new release, bump `version` in **both** `manifest.json` and `package.json` first; the script refuses a mismatch.
+This builds the extension, runs the tests, checks the manifest, and writes `release/thisonetime-<version>.zip`. If you're cutting a new release, bump `version` in **both** `manifest.json` and `package.json` first—the script will stop if they don't match.
 
 ## 2. Package tab
 
@@ -30,7 +30,7 @@ Upload the zip.
 ```text
 Back up the music you bought on Bandcamp, in your best available format, unzipped and ready to play.
 
-ThisOneTime uses your normal Bandcamp login. Click the toolbar icon, choose a backup folder, and click Download library. Albums land in Artist/Title folders, and every file is checked with CRC-32 as it's written and again after saving.
+ThisOneTime works with your browser's existing Bandcamp session without ever seeing your login credentials. Click the toolbar icon, pick a backup folder, and hit Download library. Albums land in Artist/Title folders, and every file is checked with CRC-32 as it's written and again after saving.
 
 Features
 • Format preference list: rank your formats, and each release downloads once in the best one available.
@@ -46,7 +46,7 @@ For backing up music you own, for personal use. ThisOneTime relies on undocument
 ThisOneTime is an independent project, not affiliated with or endorsed by Bandcamp.
 ```
 
-**Graphics:** all in `store/images/`. Regenerate after UI changes with `pnpm store:images`, which draws the real screen with a fictional library (`store/shot.js`) and captures it with headless Chrome.
+**Graphics:** all in `store/images/`. After any UI changes, run `pnpm store:images` to regenerate them—it renders the real extension screen with a fictional library (`store/shot.js`) in headless Chrome.
 
 | Asset | Size | File |
 | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ ThisOneTime reads the signed-in user's own Bandcamp collection and download page
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage:** Check nothing under data collected. ThisOneTime reads purchase data only to perform the backup, on the user's device, and never transmits it anywhere but back to Bandcamp. Tick all three certifications (no selling, no unrelated use, no creditworthiness use).
+**Data usage:** Leave all data-collected boxes unchecked. ThisOneTime only reads your purchase data locally to run the backup, and never sends it anywhere other than Bandcamp. Check all three certifications (no selling, no unrelated use, no creditworthiness use).
 
 **Privacy policy URL:**
 
@@ -87,5 +87,5 @@ https://github.com/Elohveee/ThisOneTime/blob/main/PRIVACY.md
 
 ## Before you submit
 
-- The developer account needs the one-time registration fee and a verified contact email.
-- Review usually takes a few days. Host permissions on a third-party site can add time.
+- Make sure your developer account has the one-time registration fee paid and a verified contact email.
+- Review usually takes a few days. Host permissions for a third-party site can add a bit of extra time.

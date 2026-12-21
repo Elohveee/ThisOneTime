@@ -8,8 +8,8 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Mission Goal** | Let users browse and find any release, leave chosen releases out of backups, and download specific releases again. |
-| **User Story** | As a Bandcamp collector, I want to control individual releases so that my backup contains what I want and I can replace a lost or damaged copy. |
+| **Mission Goal** | Let users browse and find any release, leave specific ones out of backups, and redownload releases on demand. |
+| **User Story** | As a Bandcamp collector, I want control over individual releases so my backup only has what I want and I can easily replace a lost or damaged copy. |
 
 **References:**
 - Original brief: [mission.md](mission.md)
@@ -21,41 +21,39 @@
 
 ### Ignore
 
-- **Mark:** Each release row has an **Ignore** action. Ignored rows stay visible, muted, and labeled `Ignored`.
-- **Effect:** Ignored releases are never downloaded or retried, and do not count toward progress or status totals.
-- **Files:** Ignoring never deletes or moves anything on disk.
-- **Restore:** **Stop ignoring** returns the release to its earlier state. A finished release stays finished and is not downloaded again. An unfinished release rejoins the queue.
-- **Persistence:** The choice survives reloads, rescans, Chrome restarts, and toggling hidden items.
-- **Filter:** A new **Ignored** filter shows only ignored releases.
+- Each release row has an **Ignore** button. Ignored rows stay in the list, muted, with an `Ignored` label.
+- Ignored releases are skipped during downloads and retries, and they don't count toward progress or status totals.
+- Ignoring never deletes or moves anything on disk.
+- Clicking **Stop ignoring** puts the release back where it was: finished releases stay finished (no redownload), and unfinished ones rejoin the queue.
+- The ignored choice sticks across reloads, rescans, Chrome restarts, and toggling hidden items.
+- An **Ignored** filter shows just those releases.
 
 ### Search
 
-- **Input:** A search box above the release list filters as you type.
-- **Match:** A trimmed, case-insensitive substring of `<artist> <title>`. `kid a` and `radiohead kid` both match *Radiohead, Kid A*.
-- **Combines:** Search applies on top of the selected filter.
-- **Scope:** Search covers the whole library and runs before pagination.
-- **Feedback:** The list shows the match count, and a clear message when nothing matches.
-- **Persistence:** Search text is not saved between visits.
+- A search box above the release list filters as you type.
+- It does a trimmed, case-insensitive substring match against `<artist> <title>`, so both `kid a` and `radiohead kid` match *Radiohead, Kid A*.
+- Search stacks with the active filter, covers the whole library, and runs before pagination.
+- The list shows how many releases matched, or a clear message if nothing did.
+- Search text resets between visits.
 
 ### Pagination
 
-- **Replaces the limit:** Pages replace the current 200-row display limit, so every release can be reached.
-- **Page size:** A fixed 50 releases per page.
-- **Controls:** **Previous** and **Next** buttons with `Page 2 of 19` and `Showing 51–100 of 945`. Controls are hidden when everything fits on one page.
-- **Order:** Filter, then search, then paginate. Release order does not change.
-- **Reset:** Changing the search text or filter returns to page 1.
-- **Stable during changes:** Download progress and row actions keep the current page. If the list shrinks, the page moves back to the last valid one.
-- **Persistence:** The current page is not saved between visits.
+- Pagination replaces the old 200-row cap so every release is reachable, with 50 releases per page.
+- Below the list: **Previous** and **Next** buttons alongside `Page 2 of 19` and `Showing 51–100 of 945`. These hide automatically when everything fits on one page.
+- Items are filtered, then searched, then paginated, without changing release order.
+- Changing the search text or filter jumps back to page 1.
+- Progress updates and row actions keep you on the current page. If the list shrinks past your current page, it snaps back to the last valid one.
+- The current page resets between visits.
 
 ### Redownload
 
-- **Queue:** Finished releases have a **Redownload** action. Users can queue several, then start them with the main button, labeled `Redownload 3`.
-- **Cancel:** A queued or failed redownload has **Cancel**, which restores its earlier finished state.
-- **Format:** Uses the current format preferences, so it can also upgrade or change a release's format.
-- **Location:** Saves to the current backup folder at the release's usual path.
-- **Safety:** An existing good copy is never removed because a redownload failed or was paused.
-- **Different format:** Old files in another format are left in place. ThisOneTime never deletes files it did not write during the current attempt.
-- **Unavailable:** Redownload is disabled, with an explanation, when a release is missing from the latest scan. Its saved link may no longer work.
+- Finished releases have a **Redownload** button. You can queue several and kick them off with the main button (e.g., `Redownload 3`).
+- A queued or failed redownload shows **Cancel**, which restores its earlier finished state.
+- Redownloads use your current format preferences, so this also doubles as a way to upgrade or switch a release's format.
+- Files go to the current backup folder at the release's usual path.
+- A failed or paused redownload never removes an existing good copy.
+- If the new format differs from the old one, the old files stay put—ThisOneTime only deletes files it wrote during the current attempt.
+- **Redownload** is disabled (with a short explanation) if a release didn't show up in the latest scan, since its saved link may no longer work.
 
 ### Edge cases
 
@@ -116,14 +114,14 @@ interface Release {
 }
 ```
 
-- **Ignored keys live on the library,** not the release, so `mergeScan` cannot lose them when a release leaves and later returns to a scan.
-- **`redownload` stores the earlier note, and `format` and `usedFallback` stay until success,** which makes Cancel an exact restore.
+- **Ignored keys live on the library** rather than on each release, so `mergeScan` can't accidentally drop them if a release disappears and later comes back.
+- **`redownload` holds the earlier note while `format` and `usedFallback` stay untouched until the new download succeeds.** That makes **Cancel** a clean, exact restore.
 
 ### Required fixes found during planning
 
-1. **Protect existing files.** `extractAlbum` in `files.ts` removes every file it wrote when an attempt fails. On a redownload those can be the user's good copies. It must record which files already existed and clean up only the newly created ones.
-2. **Refresh links on finished releases.** `mergeScan` in `library.ts` keeps the old signed link for done releases. It must take the fresh link while keeping the saved artist and title, so a redownload lands in the same folder even if the release was renamed.
-3. **Protect redownload records.** `mergeScan` drops unfinished releases missing from a scan. Releases with `redownload` must be kept like finished ones.
+1. **Protect existing files.** When an attempt fails, `extractAlbum` in `files.ts` deletes every file it wrote. On a redownload, those might be the user's good copies—so it needs to track which files were already there and only clean up newly created ones.
+2. **Refresh links on finished releases.** `mergeScan` in `library.ts` keeps old signed links for finished releases. It needs to grab the fresh link while keeping the saved artist and title, so a redownload still lands in the same folder even if the release was renamed.
+3. **Keep redownload records across scans.** `mergeScan` normally drops unfinished releases that are missing from a scan. Releases with `redownload` set should be kept around just like finished ones.
 
 ### Code changes
 
@@ -164,10 +162,10 @@ interface Release {
 
 ## 6. Development Notes
 
-- **Verification:** 59 automated tests pass. The built interface ran in a real browser against a simulated 120-release Bandcamp, covering pagination, search, ignore across a reload, the running lock, redownload, cancel, a corrupted redownload, narrow screens, and both themes.
+- **Verification:** 59 automated tests pass. The built UI also ran in a real browser against a simulated 120-release Bandcamp, covering pagination, search, ignore across a reload, the running lock, redownload, cancel, a corrupted redownload, narrow screens, and both themes.
 - **Not yet verified:** A redownload against the real Bandcamp site, and a full screen reader pass.
-- **Extra fix:** A failed write to a new file used to leave an empty file behind in Chrome. New files are now removed on failure.
-- **Known limit:** If a file passes its write check but then fails the read-back check, that replaced file is already on disk. The release is retried and flagged if it keeps failing.
+- **Extra fix:** A failed write to a new file used to leave an empty file sitting in Chrome. Failed new files are now cleaned up.
+- **Known limit:** If a file passes the write check but fails the read-back check, that replaced file is already on disk. The release retries automatically and gets flagged if it keeps failing.
 - **Temporary files:** Canceling a paused redownload can leave a temporary ZIP in `.thisonetime-tmp` until the next completed run.
 
 ---
