@@ -15,7 +15,7 @@ import { renderReleases } from "./view-releases.js";
 
 export { renderFormats } from "./view-lists.js";
 
-export type ReleaseFilter = "all" | "active" | "attention" | "ignored";
+export type ReleaseFilter = "all" | "pending" | "active" | "attention" | "ignored";
 export type PrimaryActionId =
   | "none"
   | "login"
@@ -27,7 +27,7 @@ export type PrimaryActionId =
   | "retry";
 
 export interface AppState {
-  stage: "loading" | "logged_out" | "scanning" | "ready" | "error" | "other_tab";
+  stage: "loading" | "logged_out" | "scanning" | "checking" | "ready" | "error" | "other_tab";
   username: string | null;
   settings: Settings;
   library: Library | null;
@@ -87,6 +87,7 @@ export function getPrimaryAction(
   if (state.stage === "other_tab") return action("none", "Open in another tab", true);
   if (state.stage === "logged_out") return action("login", "Log in to Bandcamp");
   if (state.stage === "error") return action("scan", "Try again");
+  if (state.stage === "checking") return action("none", "Checking folder...", true);
   if (state.stage !== "ready") return action("none", "Scanning...", true);
   if (state.library?.phase === "running") return action("pause", "Pause");
   if (!state.folder) return action("choose-folder", "Choose backup folder");
@@ -125,6 +126,7 @@ function statusText(state: AppState, summary: LibrarySummary): string {
   if (state.stage === "loading") return "Checking your Bandcamp session...";
   if (state.stage === "logged_out") return "Log in to Bandcamp in this browser to begin.";
   if (state.stage === "scanning") return `Scanning your collection: ${state.scanCount} found.`;
+  if (state.stage === "checking") return "Checking your backup folder for music you already have...";
   if (state.stage === "error") return "Could not read your Bandcamp collection.";
 
   const library = state.library;
@@ -150,6 +152,8 @@ function summaryText(summary: LibrarySummary): string {
   const parts = [formats];
   if (summary.fallbacks) parts.push(`${summary.fallbacks} used a fallback format`);
   if (summary.keptZips) parts.push(`${summary.keptZips} kept as ZIP`);
+  if (summary.foundOnDisk) parts.push(`${summary.foundOnDisk} already in folder`);
+  if (summary.incomplete) parts.push(`${summary.incomplete} incomplete`);
   if (summary.counts.preorder) {
     parts.push(`${summary.counts.preorder} pre-order${summary.counts.preorder === 1 ? "" : "s"}`);
   }
@@ -179,7 +183,7 @@ export function renderApp(el: Elements, state: AppState): void {
   el.primary.dataset.action = primary.id;
 
   el.settings.disabled =
-    state.library?.phase === "running" || state.stage === "scanning" || state.stage === "other_tab";
+    state.library?.phase === "running" || ["scanning", "checking", "other_tab"].includes(state.stage);
   el.folderName.textContent = state.folder ? state.folder.name : "No folder chosen";
   el.chooseFolder.textContent = state.folder ? "Change folder" : "Choose folder";
   el.autoUnzip.checked = state.settings.autoUnzip;

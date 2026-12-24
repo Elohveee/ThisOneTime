@@ -20,6 +20,10 @@ export interface LibrarySummary {
   byFormat: Partial<Record<FormatKey, number>>;
   fallbacks: number;
   keptZips: number;
+  /** Finished releases that were already in the backup folder. */
+  foundOnDisk: number;
+  /** Queued releases with only some of their tracks in the backup folder. */
+  incomplete: number;
   ignored: number;
   /** Queued releases that are replacing a finished copy. */
   redownloads: number;
@@ -67,6 +71,7 @@ export function mergeScan(library: Library, scanned: readonly Release[]): void {
         redownloadUrl: fresh.redownloadUrl,
         artist: fresh.artist,
         title: fresh.title,
+        trackCount: fresh.trackCount,
         hidden: fresh.hidden,
       };
     }
@@ -123,6 +128,8 @@ export function summarize(library: Library | null): LibrarySummary {
   const byFormat: LibrarySummary["byFormat"] = {};
   let fallbacks = 0;
   let keptZips = 0;
+  let foundOnDisk = 0;
+  let incomplete = 0;
   let ignored = 0;
   let redownloads = 0;
   const ignoredKeys = library ? ignoredSet(library) : new Set<string>();
@@ -134,10 +141,12 @@ export function summarize(library: Library | null): LibrarySummary {
     }
     counts[release.status] += 1;
     if (release.status === "pending" && release.redownload) redownloads += 1;
+    if (release.status === "pending" && release.tracksOnDisk) incomplete += 1;
     if (release.status !== "done") continue;
     if (release.format) byFormat[release.format] = (byFormat[release.format] ?? 0) + 1;
     if (release.usedFallback) fallbacks += 1;
     if (release.note === "kept_zip") keptZips += 1;
+    if (release.foundOnDisk) foundOnDisk += 1;
   }
 
   const finished = counts.done + counts.attention + counts.failed;
@@ -148,6 +157,8 @@ export function summarize(library: Library | null): LibrarySummary {
     byFormat,
     fallbacks,
     keptZips,
+    foundOnDisk,
+    incomplete,
     ignored,
     redownloads,
   };

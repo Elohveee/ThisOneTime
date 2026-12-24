@@ -9,6 +9,7 @@ import { crc32, deflateRawSync } from "node:zlib";
 
 /** An in-memory stand-in for FileSystemDirectoryHandle. */
 export class MemoryFolder {
+  kind = "directory";
   name = "Test Folder";
   folders = new Map();
   files = new Map();
@@ -31,6 +32,7 @@ export class MemoryFolder {
       files.set(name, new Blob([]));
     }
     return {
+      kind: "file",
       // Like Chrome, the destination changes only when the stream closes.
       async createWritable() {
         const chunks = [];
@@ -41,6 +43,11 @@ export class MemoryFolder {
       },
       getFile: async () => files.get(name),
     };
+  }
+
+  async *entries() {
+    yield* [...this.folders];
+    for (const name of [...this.files.keys()]) yield [name, await this.getFileHandle(name)];
   }
 
   async removeEntry(name, options = {}) {
@@ -199,6 +206,7 @@ export function fakeBandcamp(options = {}) {
             band_name: "Test Artist",
             item_title: `Album ${id}`,
             tralbum_type: server.trackId === id ? "t" : "a",
+            num_streamable_tracks: server.trackCounts?.[id] ?? 1,
             is_preorder: server.preorder === id,
             download_available: server.unavailable === id ? false : true,
             payment_email: "private@example.test",

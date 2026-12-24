@@ -69,6 +69,9 @@ export function albumZipName(release: Release): string {
   return `${stem}${release.folderSuffix}.zip`;
 }
 
+/** Returns the temporary ZIP name used while an album is unzipped. */
+export const tempZipName = (release: Release): string => `${safeName(release.key)}.zip`;
+
 /** Returns the file name for a single-track download. */
 export function trackFileName(release: Release, format: FormatKey): string {
   return `${safeName(release.title, MAX_NAME_BYTES - 10)}.${TRACK_EXTENSIONS[format]}`;

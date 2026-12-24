@@ -20,6 +20,8 @@ Find you → Scan your purchases → Pick a format → Download → Unzip → Ve
 
 `library.ts` merges each scan with your saved progress, so releases you've already backed up stay marked done and new purchases get queued.
 
+`existing.ts` then looks in your backup folder for releases with no saved progress, such as after a reinstall. It compares the number of audio files with the track count Bandcamp lists, and leaves anything uncertain in the queue. Albums with only some of their tracks are labeled incomplete and downloaded again in full. It only reads names and sizes, so it can't tell whether an existing file is damaged.
+
 ## 3. Pick a format
 
 `formats.ts` walks your preference list and picks the first enabled format Bandcamp offers for that release. Each release downloads in one format only.

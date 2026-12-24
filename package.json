@@ -1,6 +1,6 @@
 {
   "name": "thisonetime",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A simple, private Chrome extension for backing up your purchased Bandcamp library.",
   "private": true,
   "type": "module",

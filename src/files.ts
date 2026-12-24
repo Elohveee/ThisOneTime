@@ -15,11 +15,12 @@
  */
 import { RetryableError } from "./bandcamp.js";
 import { crc32OfBlob } from "./crc32.js";
-import { albumZipName, releaseFolders, safeName, trackFileName } from "./filenames.js";
+import { albumZipName, releaseFolders, safeName, tempZipName, trackFileName } from "./filenames.js";
 import type { Activity, FormatKey, Release } from "./types.js";
 import { extractEntry, readEntries, ZipError } from "./zip.js";
 
-const TEMP_FOLDER = ".thisonetime-tmp";
+/** Holds album ZIPs until every file inside passes its checks. */
+export const TEMP_FOLDER = ".thisonetime-tmp";
 const READ_WRITE = { mode: "readwrite" } as const;
 
 /** Everything needed to save one release. */
@@ -165,7 +166,7 @@ export async function saveRelease(request: SaveRequest): Promise<"files" | "zip"
   }
 
   const tempFolder = await root.getDirectoryHandle(TEMP_FOLDER, { create: true });
-  const tempName = `${safeName(release.key)}.zip`;
+  const tempName = tempZipName(release);
   const tempHandle = await streamToFile(tempFolder, tempName, request);
   const zipFile = await tempHandle.getFile();
   let result: "files" | "zip" = "files";

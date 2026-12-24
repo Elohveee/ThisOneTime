@@ -6,12 +6,14 @@
  *           2. Load settings and the saved folder.
  *           3. Detect the Bandcamp fan and recover any interrupted run.
  *           4. Scan for new purchases.
+ *           5. Mark releases that are already in the backup folder.
  * Hidden:   A worker timer, the held lock, and disabled tab discarding help
  *           long backups continue while the tab is in the background.
  * Failure:  Problems appear as status text. Saved progress is never discarded.
  */
 import { createBandcampClient, QueueStop, type Fan } from "./bandcamp.js";
 import { getElements } from "./dom.js";
+import { markExisting } from "./existing.js";
 import { folderAccess, requestFolderAccess } from "./files.js";
 import { moveFormat } from "./formats.js";
 import { createLibrary, mergeScan, recoverInterrupted, retryProblems } from "./library.js";
@@ -61,6 +63,27 @@ function scheduleRender(): void {
   }, 200);
 }
 
+/**
+ * Marks releases that are already in the backup folder, so they are skipped.
+ *
+ * Runs after a scan and whenever the folder becomes available. If the folder
+ * cannot be read, nothing is marked and the releases simply stay queued.
+ */
+async function checkFolder(): Promise<void> {
+  const { folder, library } = state;
+  if (!folder || !library || state.stage !== "ready" || state.folderAccess !== "granted") return;
+  if (library.phase === "running") return;
+  state.stage = "checking";
+  render();
+  try {
+    if (await markExisting(folder, library, state.settings.autoUnzip)) await saveLibrary(library);
+  } catch {
+    state.folderAccess = await folderAccess(folder).catch(() => "prompt" as const);
+    state.notice = "Could not check the backup folder for music you already have.";
+  }
+  state.stage = "ready";
+}
+
 /** Scans Bandcamp and merges the results with saved progress. */
 async function scan(): Promise<void> {
   if (!fan) return;
@@ -88,6 +111,7 @@ async function scan(): Promise<void> {
           ? "Could not check for new purchases. Showing your saved library."
           : null;
   }
+  await checkFolder();
   render();
 }
 
@@ -121,6 +145,7 @@ async function chooseFolder(): Promise<void> {
     state.folder = folder;
     state.folderAccess = await folderAccess(folder);
     state.notice = null;
+    await checkFolder();
   } catch (error) {
     if ((error as Error).name !== "AbortError") {
       state.notice = "Chrome refused that folder. Try a subfolder inside Music.";
@@ -138,6 +163,7 @@ async function reconnect(): Promise<void> {
     state.folderAccess = "prompt";
     state.notice = "The folder could not be reopened. Choose it again.";
   }
+  await checkFolder();
   if (state.folderAccess === "granted" && state.library?.phase === "paused") startQueue();
   render();
 }

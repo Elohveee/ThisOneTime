@@ -76,6 +76,8 @@ pnpm build
 
 Run it again later to pick up new purchases. Releases already backed up are skipped, even if you've since moved their files.
 
+ThisOneTime also checks your backup folder for music it has no record of, such as after reinstalling the extension. A release counts as already downloaded when its `<Artist>/<Title>/` folder holds every track Bandcamp lists, or its `<Artist>/<Artist> - <Title>.zip` is there. Anything incomplete or uncertain is downloaded, and partial albums are labeled, such as "Incomplete · 5 of 12 tracks". If a match is wrong, use **Redownload**.
+
 **Somewhere to play it:** [SpinAgain](https://spinagain.org/welcome), from the same developer, plays a local music folder in your browser with no account. Point it at your backup folder.
 
 ### Managing releases

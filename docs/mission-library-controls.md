@@ -76,7 +76,7 @@
 | Property | Value / Behavior |
 | :--- | :--- |
 | Search | Full-width `type="search"` input between the Releases heading and list, labeled `Search releases` |
-| Filters | All, Active, Needs attention, Ignored |
+| Filters | All, Pending, Active, Needs attention, Ignored |
 | Pagination | Below the list: Previous, page and range text, Next. The range text is announced politely to screen readers |
 | Row | Name, status, then one or two compact text buttons |
 | Ignored row | Muted using existing `--at-*` tokens, without relying on color alone |

@@ -18,6 +18,7 @@ import {
   setIgnored,
 } from "../dist/release-actions.js";
 import { getPrimaryAction } from "../dist/view.js";
+import { releasePage } from "../dist/view-releases.js";
 import { fakeBandcamp, makeRelease, MemoryFolder, noWait, parseHtml } from "./helpers.js";
 
 const libraryWith = (...releases) => ({ ...createLibrary(1), releases });
@@ -179,6 +180,21 @@ test("a tab closed during a redownload keeps its finished record", () => {
   assert.equal(library.releases[0].status, "pending");
   cancelRedownload(library, library.releases[0]);
   assert.deepEqual([library.releases[0].status, library.releases[0].note], ["done", "kept_zip"]);
+});
+
+test("the pending filter shows only releases waiting to download", () => {
+  const library = libraryWith(
+    done("a1"),
+    makeRelease("a2"),
+    makeRelease("a3"),
+    makeRelease("a4", { status: "failed" }),
+    makeRelease("a5", { status: "active" }),
+    done("a6"),
+  );
+  setIgnored(library, library.releases[2], true);
+  queueRedownload(library, library.releases[5]);
+  const page = releasePage({ library, filter: "pending", search: "", page: 1 });
+  assert.deepEqual(page.items.map((release) => release.key), ["a2", "a6"]);
 });
 
 test("the primary button names queued redownloads", () => {

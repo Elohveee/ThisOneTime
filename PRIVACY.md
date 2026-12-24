@@ -6,8 +6,8 @@ ThisOneTime collects no data. Everything it does happens in your browser, on you
 
 ## What it reads
 
-- **Your Bandcamp collection.** Using your normal logged-in Bandcamp session, ThisOneTime reads your fan ID, your list of purchases, and their download links. It keeps only the fields it needs (artist, title, release IDs, and available formats) and leaves payment and gift details behind.
-- **The backup folder you choose.** ThisOneTime writes your music there and checks which files it has already saved.
+- **Your Bandcamp collection.** Using your normal logged-in Bandcamp session, ThisOneTime reads your fan ID, your list of purchases, and their download links. It keeps only the fields it needs (artist, title, track count, release IDs, and available formats) and leaves payment and gift details behind.
+- **The backup folder you choose.** ThisOneTime writes your music there and checks which releases are already there.
 
 It never reads, stores, or asks for your password or cookies.
 

@@ -87,7 +87,7 @@ One screen, one primary action. No popup, options page, or injected Bandcamp UI.
 | Controls | Backup folder, format preferences, auto-unzip switch, hidden-items checkbox, primary action |
 | Format preferences | Ordered rows with rank, enable checkbox, and Move up / Move down buttons. No drag-only interaction |
 | Progress | Overall bar, then `done / total` and active items |
-| Results | Compact list filtered by All, Active, Needs attention |
+| Results | Compact list filtered by All, Pending, Active, Needs attention |
 | Colors | `--at-bg-main`, `--at-bg-surface`, `--at-text-main`, `--at-text-muted`, `--at-accent`, `--at-border` |
 | Shape | `8px` radius, `1px` borders, `14px` base font |
 
@@ -156,6 +156,7 @@ src/bandcamp-data.ts  Validates untrusted Bandcamp data
 src/crc32.ts          ZIP checksum
 src/dom.ts            Finds page elements
 src/files.ts          Folder access and streaming writes
+src/existing.ts       Finds releases already in the backup folder
 src/filenames.ts      Pure path helpers
 src/formats.ts        Format list, defaults, and chooseFormat
 src/library.ts        Pure scan, recovery, and summary rules
@@ -239,7 +240,7 @@ The spike code was cleaned up after v1 shipped, though it's still in git history
 
 - **Terms:** Bandcamp's Terms of Use (effective 2026-05-07) limit content to personal, non-commercial use and encourage fans to download what they buy. The linked Acceptable Use Policy still needs a proper read, and the last third of the Terms was only reviewed via summary.
 - **Fragility:** Since this relies on undocumented endpoints, a Bandcamp change could break it without warning.
-- **Known limit:** "Already downloaded" only means recorded by ThisOneTime—files placed in the folder by other tools aren't detected.
+- **Already downloaded:** Releases recorded by ThisOneTime are skipped. Since 2026-12-24, `existing.ts` also finds unrecorded copies saved at ThisOneTime's own paths by matching track counts. **Known limit:** other folder layouts aren't detected, and existing files aren't checked for damage.
 - **S1 findings:** Tested against one real account and one file. All 8 formats were offered, the file host returned `206` for a byte-range request, and the page's email-confirmation check falsely flagged a working download. Byte-range resume would be nice to add later, but v1 keeps things simpler by restarting interrupted files.
 - **S2 findings:** A 60.2 MB album ZIP and a 12.8 MB track streamed at 26.1 and 16.7 MB/s, with exact size matches, no save dialogs, and no leftover swap files. The ZIP passed `unzip -t` with 3 flat entries (including cover art). Both came from `popplers5.bandcamp.com`, so we might be able to drop `*.bcbits.com` after broader testing.
 - **v1 verification:** 40 automated tests pass. The built UI also ran in a real browser against a simulated Bandcamp, covering file writes, pause, resume, a closed tab, the single-tab lock, fallback formats, and both themes. The owner then downloaded their full real Bandcamp library successfully on 2026-11-23.

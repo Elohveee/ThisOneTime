@@ -36,7 +36,8 @@ Features
 • Format preference list: rank your formats, and each release downloads once in the best one available.
 • Auto-unzip into Artist/Title folders.
 • Verified files with CRC-32 checks.
-• Search, pagination, ignore, and redownload for each release.
+• Finds what you already have: complete albums in your backup folder are skipped, and partial ones are labeled.
+• Search, filters, ignore, and redownload for each release.
 • Resumable: pause, close the tab, or restart Chrome and pick up where you left off. Run it again later to grab new purchases.
 • Private: no analytics, no servers, and no access to your password or cookies.
 • Open source and dependency-free: https://github.com/Elohveee/ThisOneTime
@@ -89,5 +90,7 @@ https://github.com/Elohveee/ThisOneTime/blob/main/PRIVACY.md
 
 ## Before you submit
 
+- Push to `main` first, since the listing links to the privacy policy there.
+- The store has no release notes field. Mention notable new features in the description instead.
 - Make sure your developer account has the one-time registration fee paid and a verified contact email.
 - Review usually takes a few days. Host permissions for a third-party site can add a bit of extra time.

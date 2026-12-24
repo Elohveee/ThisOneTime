@@ -116,6 +116,8 @@ export function createQueue(deps: QueueDeps): QueueControls {
     release.usedFallback = resolved.choice.usedFallback;
     release.status = "done";
     delete release.redownload;
+    delete release.foundOnDisk;
+    delete release.tracksOnDisk;
     // A ZIP is only a problem to report when the user asked for unzipped files.
     release.note = savedAs === "zip" && settings.autoUnzip && release.kind === "album"
       ? "kept_zip"

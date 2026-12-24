@@ -20,8 +20,14 @@ const NOTE_TEXT: Record<ReleaseNote, string> = {
   download_failed: "Failed",
 };
 
+/** Describes a queued release with only some of its tracks on disk. */
+function incompleteText({ tracksOnDisk = 0, trackCount = 0 }: Release): string {
+  // An unzip cut off at the end can leave every file present but unverified.
+  return tracksOnDisk < trackCount ? `Incomplete · ${tracksOnDisk} of ${trackCount} tracks` : "Incomplete";
+}
+
 /** Describes one release's current state. */
-function metaText(release: Release, ignored: boolean, activity?: Activity): string {
+export function metaText(release: Release, ignored: boolean, activity?: Activity): string {
   if (activity?.stage === "downloading" && activity.total > 0) {
     return `Downloading ${Math.floor((activity.done / activity.total) * 100)}%`;
   }
@@ -30,10 +36,14 @@ function metaText(release: Release, ignored: boolean, activity?: Activity): stri
   if (ignored) return "Ignored";
   if (release.note) return NOTE_TEXT[release.note];
   if (release.redownload && release.status === "pending") return "Queued to redownload";
+  if (release.status === "pending" && release.tracksOnDisk) return incompleteText(release);
   if (release.status === "done") {
     const format = release.format ? FORMAT_LABELS[release.format] : "Saved";
     const label = release.usedFallback ? `${format} (fallback)` : format;
-    return release.missingFromScan ? `${label} · Not in latest scan` : label;
+    // A copy found on disk may have an unknown format, so "Done" stands alone.
+    const parts = release.foundOnDisk ? [release.format ? label : "", "Done"].filter(Boolean) : [label];
+    if (release.missingFromScan) parts.push("Not in latest scan");
+    return parts.join(" · ");
   }
   const labels = { pending: "Queued", active: "Active", preorder: "Pre-order", unavailable: "Not downloadable" };
   return labels[release.status as keyof typeof labels] ?? release.status;
@@ -42,6 +52,7 @@ function metaText(release: Release, ignored: boolean, activity?: Activity): stri
 /** Applies the selected status filter. */
 function matchesFilter(release: Release, filter: ReleaseFilter, ignored: boolean): boolean {
   if (filter === "ignored") return ignored;
+  if (filter === "pending") return !ignored && release.status === "pending";
   if (filter === "active") return release.status === "active";
   if (filter === "attention") {
     return !ignored && (["attention", "failed"].includes(release.status) || release.note === "kept_zip");

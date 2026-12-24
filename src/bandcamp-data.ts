@@ -83,6 +83,7 @@ export function toRelease(raw: unknown, urls: JsonRecord, hidden: boolean): Rele
   const url = urls[key];
   const redownloadUrl = isTrustedUrl(url) ? url : null;
   const blocked = item.download_available === false || item.download_available === null;
+  const tracks = item.num_streamable_tracks;
   const status: Release["status"] =
     item.is_preorder === true
       ? "preorder"
@@ -97,6 +98,7 @@ export function toRelease(raw: unknown, urls: JsonRecord, hidden: boolean): Rele
     artist: asText(item.band_name) || "Unknown Artist",
     title: asText(item.item_title) || "Unknown Title",
     kind: item.tralbum_type === "t" || item.item_type === "track" ? "track" : "album",
+    ...(typeof tracks === "number" && tracks > 0 ? { trackCount: tracks } : {}),
     hidden,
     status,
     note: null,

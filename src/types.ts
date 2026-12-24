@@ -65,6 +65,8 @@ export interface Release {
   artist: string;
   title: string;
   kind: "album" | "track";
+  /** Tracks Bandcamp lists. Missing when unknown or saved by an older version. */
+  trackCount?: number;
   hidden: boolean;
   status: ReleaseStatus;
   note: ReleaseNote | null;
@@ -80,6 +82,10 @@ export interface Release {
    * earlier format stays in place until the new copy succeeds.
    */
   redownload?: { note: ReleaseNote | null };
+  /** True when the finished copy was already in the folder, not downloaded here. */
+  foundOnDisk?: boolean;
+  /** Audio files found when only part of an unfinished release is in the folder. */
+  tracksOnDisk?: number;
   /** True for a finished release absent from the latest scan. */
   missingFromScan?: boolean;
 }
