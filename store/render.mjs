@@ -1,7 +1,7 @@
 /**
  * render.mjs: captures the Web Store screenshots and promo tile.
  *
- * Purpose: Draw the real extension screen with made-up data, framed with a
+ * Purpose: Draw the real extension screen with blank release names, framed with a
  *          headline, and save exact-size PNGs into store/images/.
  * How:     Copies dist/ and this folder's pages into store/.build/, serves it
  *          on 127.0.0.1, and screenshots each page with headless Chrome.

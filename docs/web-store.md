@@ -49,7 +49,7 @@ For backing up music you own, for personal use. ThisOneTime relies on undocument
 ThisOneTime is an independent project, not affiliated with or endorsed by Bandcamp.
 ```
 
-**Graphics:** all in `store/images/`. After any UI changes, run `pnpm store:images` to regenerate them—it renders the real extension screen with a fictional library (`store/shot.js`) in headless Chrome.
+**Graphics:** all in `store/images/`. After any UI changes, run `pnpm store:images` to regenerate them—it renders the real extension screen with blank bars for release names (`store/shot.js`) in headless Chrome.
 
 | Asset | Size | File |
 | :--- | :--- | :--- |

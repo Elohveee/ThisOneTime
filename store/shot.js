@@ -1,8 +1,9 @@
 /**
- * shot.js: draws the real ThisOneTime screen with a made-up library.
+ * shot.js: draws the real ThisOneTime screen with an example library.
  *
  * Purpose: Feed Web Store screenshots. Runs the shipped view code with no
- *          Bandcamp, Chrome APIs, or storage. Every artist and title is fictional.
+ *          Bandcamp, Chrome APIs, or storage. Release names are drawn as blank
+ *          bars, so no artist, title or account is made up.
  * Usage:   app-shot.html?scene=running|formats|releases|done[&dark=1]
  *          render.mjs serves and captures it; see store/README.md.
  */
@@ -12,6 +13,11 @@ import { renderApp, renderFormats } from "./view.js";
 
 const params = new URLSearchParams(location.search);
 const scene = params.get("scene") ?? "running";
+
+// No transitions: Chrome can capture the page partway through one, half dark and half light.
+const still = document.createElement("style");
+still.textContent = "* { transition: none !important; }";
+document.head.append(still);
 
 // Pick the theme regardless of the system: apply the dark block's rules
 // unconditionally for dark, or drop the block for light.
@@ -24,30 +30,12 @@ for (const sheet of document.styleSheets) {
   });
 }
 
-const featured = [
-  ["Marrow Coast", "Low Tide Hymnal"],
-  ["The Velvet Understudy", "Paper Lanterns"],
-  ["Juniper Static", "Glasshouse"],
-  ["Hollis & the Weathervanes", "Northbound Again"],
-  ["Kettle Moon", "Sleepwalk Season"],
-  ["Dovetail Choir", "Small Hours"],
-  ["Ana Lirio", "Casa de Vidrio"],
-  ["Brass Petal", "Undertow EP"],
-  ["The Quiet Commons", "Signal Fires"],
-  ["Pale Harbour Ensemble", "Drift Studies"],
-  ["Moth Radio", "Late Transmissions"],
-  ["Tin Orchard", "Rooms Without Doors"],
-];
-const firstWords = ["Amber", "Hollow", "Lantern", "Cedar", "Velvet", "Static", "Paper", "Copper", "Saltwater", "Midnight", "Glass", "Orchard"];
-const secondWords = ["Arcade", "Choir", "Signals", "Parade", "Machines", "Gardens", "Radio", "Harbour", "Theory", "Club"];
-const titleWords = ["Afterglow", "Long Weekend", "Blue Hours", "Tidelines", "Second Light", "Weather Report", "Slow Motion", "Kites", "Open Country", "Night Swim", "Postcards", "Room Tone"];
-
-const release = (index, artist, title, extra = {}) => ({
+const release = (index) => ({
   key: `a${1000 + index}`,
   itemId: String(1000 + index),
   redownloadUrl: "https://example.invalid/download",
-  artist,
-  title,
+  artist: "Artist",
+  title: "Title",
   kind: "album",
   hidden: false,
   status: "done",
@@ -56,20 +44,9 @@ const release = (index, artist, title, extra = {}) => ({
   usedFallback: false,
   attempts: 1,
   folderSuffix: "",
-  ...extra,
 });
 
-/** 186 releases: the featured twelve first, then generated filler. */
-function makeReleases() {
-  const list = featured.map(([artist, title], index) => release(index, artist, title));
-  for (let index = featured.length; index < 186; index += 1) {
-    const artist = `${firstWords[index % firstWords.length]} ${secondWords[(index * 7) % secondWords.length]}`;
-    list.push(release(index, artist, titleWords[(index * 5) % titleWords.length]));
-  }
-  return list;
-}
-
-const releases = makeReleases();
+const releases = Array.from({ length: 186 }, (_, index) => release(index));
 const activity = new Map();
 const library = { fanId: 1, phase: "finished", pauseReason: null, releases, ignoredKeys: [] };
 let anchor = null;
@@ -126,7 +103,7 @@ for (const format of settings.formats) if (format.key === "wav" || format.key ==
 
 const state = {
   stage: "ready",
-  username: "vinylmoth",
+  username: "",
   settings,
   library,
   folder: { name: "Bandcamp" },
@@ -142,6 +119,15 @@ const state = {
 const elements = getElements();
 renderFormats(elements, settings);
 renderApp(elements, state);
+
+// Names become blank bars of different lengths.
+const barWidths = [52, 64, 44, 70, 48, 40, 58, 46, 55, 67, 50, 61];
+document.querySelectorAll(".release-name").forEach((name, index) => {
+  const bar = document.createElement("i");
+  bar.style.cssText = `display: block; width: ${barWidths[index % barWidths.length]}%; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--at-text-muted) 38%, transparent);`;
+  name.replaceChildren(bar);
+  name.removeAttribute("title");
+});
 
 // Scroll this page only; scrollIntoView would also scroll the framing page.
 const card = anchor ? document.getElementById(anchor)?.closest(".card") : null;
